@@ -1,0 +1,20 @@
+digraph arquitectura {
+ graph [rankdir=LR,bgcolor="white",pad=.35,nodesep=.45,ranksep=.65,label="Folio   /   Arquitectura local",labelloc=t,fontsize=22,fontname="DejaVu Sans"]
+ node [shape=box,style="rounded,filled",fillcolor="#eef4ef",color="#689184",fontname="DejaVu Sans",margin=".18,.12"]
+ edge [color="#51675f",fontname="DejaVu Sans",fontsize=10]
+ ui [label="Navegador\nRedacción · Biblioteca · Laboratorio"]
+ api [label="Servidor aiohttp\nValidación y composición"]
+ corpus [label="corpus.py\nLectura de Word y corpus"]
+ model [label="modelo.py\nEntrenamiento PyTorch"]
+ weights [label="modelos.pt\nPesos, vocabulario y métricas",shape=cylinder]
+ store [label="JSONL\nEjemplos revisados",shape=cylinder]
+ word [label="DOCX editable\npython-docx"]
+ ui -> api [label="HTTP local"]
+ api -> corpus [label="importar"]
+ api -> store [label="guardar"]
+ store -> model
+ corpus -> model [label="ejemplos"]
+ model -> weights
+ weights -> api [label="inferencia"]
+ api -> word
+}

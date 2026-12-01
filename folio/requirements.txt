@@ -1,0 +1,4 @@
+torch>=2.6,<3
+python-docx>=1.2,<2
+aiohttp>=3.11,<4
+openpyxl>=3.1,<4

@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Folio · Asistente documental jurídico y notarial (Puno / Perú)</title>
+  <link rel="stylesheet" href="/estilo.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="marca"><span aria-hidden="true">§</span> Folio <small class="submarca">Puno · Juliaca</small></div>
+    <nav aria-label="Secciones">
+      <button data-page="mesa" aria-current="page">Redacción</button>
+      <button data-page="lote">Lote Excel / CSV</button>
+      <button data-page="archivo">Biblioteca y Plantillas</button>
+      <button data-page="lab">Laboratorio IA</button>
+    </nav>
+    <small class="local">Sesión local</small>
+  </header>
+
+  <main>
+    <!-- SECCIÓN 1: REDACCIÓN -->
+    <section id="mesa">
+      <div class="lead">
+        <div>
+          <small>Mesa de trabajo · Normativa peruana</small>
+          <h1>Nuevo escrito</h1>
+        </div>
+        <button id="demo" type="button" class="secondary">Cargar ejemplo de esta categoría</button>
+      </div>
+
+      <div class="columns">
+        <form id="caso" class="card">
+          <h2>Datos del caso</h2>
+          <div class="grid">
+            <label class="wide">Tipo de escrito
+              <select name="tipo" required></select>
+            </label>
+
+            <label>Sede / Jurisdicción
+              <select name="sede">
+                <option value="puno">Puno (Sede Central)</option>
+                <option value="juliaca">Juliaca – San Román</option>
+                <option value="ilave">Ilave – El Collao</option>
+                <option value="azangaro">Azángaro</option>
+                <option value="yunguyo">Yunguyo</option>
+              </select>
+            </label>
+
+            <label>Motor de redacción
+              <select name="motor">
+                <option value="transformer">Transformer (atención causal)</option>
+                <option value="lstm">LSTM (red recurrente)</option>
+                <option value="plantilla">Plantilla base (sin red neuronal)</option>
+              </select>
+            </label>
+
+            <label>Nombre completo
+              <input name="nombre" autocomplete="off" placeholder="Nombres y apellidos" required>
+            </label>
+
+            <label>DNI
+              <input name="dni" pattern="[0-9]{8}" maxlength="8" inputmode="numeric" placeholder="8 dígitos" required>
+            </label>
+
+            <label class="wide">Domicilio real
+              <input name="domicilio" placeholder="Jr. / Av. / Urb., distrito, provincia" required>
+            </label>
+
+            <label class="wide">Destinatario (Juzgado, Notaría, Fiscalía o Entidad)
+              <input name="destinatario" required>
+            </label>
+
+            <label class="wide"><span id="objLabel">Dato principal del pedido</span>
+              <input name="objeto" id="objInput" required>
+            </label>
+
+            <label class="wide">Finalidad del pedido
+              <input name="motivo" maxlength="300" placeholder="Describe qué solicitas o elige una sugerencia" required>
+            </label>
+
+            <div class="wide chips-wrap">
+              <span class="chips-title">Finalidades frecuentes:</span>
+              <div id="sugerencias" class="chips"></div>
+            </div>
+
+            <label class="wide">Hechos del caso
+              <textarea name="hechos" rows="4" maxlength="4000" placeholder="Describe los hechos concretos (puedes separar párrafos con Enter; se numerarán automáticamente como PRIMERO.-, SEGUNDO.-)." required></textarea>
+            </label>
+
+            <details class="wide extras">
+              <summary>Datos procesales, notariales y anexos opcionales</summary>
+              <div class="grid extra-grid">
+                <label>N.° de Expediente / Carpeta
+                  <input name="expediente" placeholder="Ej. 00346-2026-0-2101-JR-CI-02">
+                </label>
+                <label>Especialista / Secretario / Fiscal
+                  <input name="especialista" placeholder="Nombre del especialista o fiscal">
+                </label>
+                <label>Domicilio procesal
+                  <input name="domicilio_procesal" placeholder="Ej. Jr. Cajamarca N.° 461, Of. 101, Puno">
+                </label>
+                <label>Casilla Electrónica SINOE
+                  <input name="casilla" placeholder="Ej. 45890">
+                </label>
+                <label class="wide">Abogado patrocinante / autorizante
+                  <input name="abogado" placeholder="Ej. Abog. Juan Pérez Quispe · Reg. ICAP N.° 1234">
+                </label>
+                <label class="wide">Anexos adicionales (uno por línea)
+                  <textarea name="anexos" rows="2" placeholder="Ej. Boletas de pago; Constancia domiciliaria; Tasación comercial"></textarea>
+                </label>
+              </div>
+            </details>
+
+            <button class="primary action wide" type="submit">Generar borrador completo</button>
+          </div>
+        </form>
+
+        <div class="card preview">
+          <div class="bar">
+            <h2>Borrador</h2>
+            <span id="estado">Sin generar</span>
+          </div>
+
+          <div id="mismatch" class="alert" hidden>
+            <p id="mismatchText"></p>
+            <button type="button" id="switchType" class="secondary small-btn">Cambiar tipo recomendado</button>
+          </div>
+
+          <div id="blank">
+            <div class="paper" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+            <h3>Tu escrito aparecerá aquí</h3>
+            <p>Genera minutas notariales, demandas civiles/familia, escritos penales y trámites con estructura peruana completa y editable.</p>
+          </div>
+
+          <div id="proposal" hidden>
+            <label for="suggestion">Petitorio / cláusula principal redactada por la red</label>
+            <textarea id="suggestion" rows="5"></textarea>
+            <p id="origin"></p>
+            <p>Verifica que el petitorio coincida con tus hechos y cámbialo si lo necesitas antes de ensamblar el escrito completo.</p>
+            <button id="use" type="button" class="primary">Incorporar al borrador completo</button>
+          </div>
+
+          <textarea id="editor" aria-label="Editar borrador" hidden></textarea>
+
+          <div class="preview-actions">
+            <button type="button" class="secondary" id="copyBtn" disabled>Copiar texto</button>
+            <button type="button" class="primary" id="download" disabled>Descargar Word (.docx)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 2: LOTE EXCEL / CSV -->
+    <section id="lote" hidden>
+      <div class="lead">
+        <div>
+          <small>Generación masiva · Excel (.xlsx) y CSV (.csv)</small>
+          <h1>Importar Excel o CSV</h1>
+        </div>
+        <div class="lead-actions">
+          <a class="secondary" style="text-decoration:none" href="/api/lote/plantilla?fmt=xlsx" download="Plantilla_Lote_Folio.xlsx">Descargar plantilla Excel (.xlsx)</a>
+          <a class="secondary" style="text-decoration:none" href="/api/lote/plantilla?fmt=csv" download="Plantilla_Lote_Folio.csv">Descargar plantilla CSV (.csv)</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>1. Cargar hoja de cálculo (.xlsx o .csv)</h2>
+        <form id="loteForm" class="lote-form">
+          <label class="wide">Archivo Excel (.xlsx) o CSV (.csv)
+            <input id="loteFile" type="file" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required>
+          </label>
+          <label>Motor de redacción
+            <select id="loteMotor">
+              <option value="lstm">LSTM (multitarea · 74% exactos / 91% clasif.)</option>
+              <option value="transformer">Transformer (multitarea · 65% exactos / 79% clasif.)</option>
+              <option value="plantilla">Plantilla base (sin red neuronal)</option>
+            </select>
+          </label>
+          <label>Sede por defecto (si la fila no indica sede)
+            <select id="loteSede">
+              <option value="puno">Puno (Sede Central)</option>
+              <option value="juliaca">Juliaca – San Román</option>
+              <option value="ilave">Ilave – El Collao</option>
+              <option value="azangaro">Azángaro</option>
+              <option value="yunguyo">Yunguyo</option>
+            </select>
+          </label>
+          <button id="loteSubmit" type="submit" class="primary action">Procesar y generar documentos</button>
+        </form>
+        <p class="lote-help">
+          <strong>Columnas admitidas:</strong> <code>tipo</code>, <code>sede</code>, <code>nombre</code>, <code>dni</code>, <code>domicilio</code>, <code>objeto</code>, <code>motivo</code>, <code>hechos</code> (opcionales: <code>destinatario</code>, <code>expediente</code>, <code>especialista</code>, <code>domicilio_procesal</code>, <code>casilla</code>, <code>abogado</code>, <code>anexos</code>).
+          Si dejas <code>tipo</code> vacío o escribes <code>auto</code>, la red neuronal detecta automáticamente el tipo de escrito. Máximo 200 filas por lote.
+        </p>
+      </div>
+
+      <div id="loteResultsCard" class="card" style="margin-top:24px" hidden>
+        <div class="bar">
+          <div>
+            <h2>2. Documentos generados y exportación</h2>
+            <p id="loteSummary" style="margin:4px 0 0"></p>
+          </div>
+          <button id="loteExportZip" type="button" class="primary" disabled>Exportar todo en ZIP (.docx + resumen)</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Fila</th>
+                <th>Cliente / DNI</th>
+                <th>Tipo de escrito</th>
+                <th>Sede</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="loteRows"></tbody>
+          </table>
+        </div>
+
+        <div id="loteEditorBox" class="tpl-preview" hidden>
+          <div class="bar">
+            <h3 id="loteEditorTitle">Editar documento</h3>
+            <div class="tpl-actions">
+              <button type="button" id="loteEditorSave" class="primary small-btn">Guardar cambios en la fila</button>
+              <button type="button" id="loteEditorClose" class="secondary small-btn">Cerrar</button>
+            </div>
+          </div>
+          <p id="loteEditorWarn" class="alert" hidden></p>
+          <textarea id="loteEditorText" rows="16" style="margin-top:12px;font:0.95rem/1.6 Georgia,serif"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 3: BIBLIOTECA Y PLANTILLAS -->
+    <section id="archivo" hidden>
+      <div class="lead">
+        <div>
+          <small>Repositorio local Puno / Juliaca · Perú</small>
+          <h1>Biblioteca y plantillas</h1>
+        </div>
+      </div>
+
+      <div class="card tpl-section">
+        <div class="bar">
+          <h2>Catálogo de plantillas Word (.docx) listas para usar</h2>
+          <span id="tplCount">0 plantillas</span>
+        </div>
+        <div class="tpl-filters">
+          <input id="tplSearch" type="search" placeholder="Buscar plantilla (ej. compraventa, alimentos, sucesión, querella, prescripción…)">
+          <select id="tplArea">
+            <option value="">Todas las áreas</option>
+            <option value="Notariales">Notariales</option>
+            <option value="Civil">Civil</option>
+            <option value="Familia">Familia</option>
+            <option value="Penal y Fiscal">Penal y Fiscal</option>
+            <option value="Administrativo y Laboral">Administrativo y Laboral</option>
+          </select>
+        </div>
+        <div id="tplList" class="tpl-grid"></div>
+        <div id="tplPreviewBox" class="tpl-preview" hidden>
+          <div class="bar">
+            <h3 id="tplPreviewTitle">Vista previa</h3>
+            <button type="button" id="tplPreviewClose" class="secondary small-btn">Cerrar</button>
+          </div>
+          <pre id="tplPreviewBody"></pre>
+        </div>
+      </div>
+
+      <div class="columns" style="margin-top:24px">
+        <form id="ejemplo" class="card">
+          <h2>Incorporar petitorio desde un Word</h2>
+          <p>Extrae un párrafo real de tus documentos, anonimízalo y agrégalo al corpus de entrenamiento de las redes neuronales.</p>
+          <label>Documento Word (.docx)
+            <input id="file" type="file" accept=".docx" required>
+          </label>
+          <div id="review" hidden>
+            <label>Párrafo de origen<select id="parrafos"></select></label>
+            <label>Tipo de escrito<select name="tipo"></select></label>
+            <label>Grupo del expediente<input name="grupo" placeholder="Alias compartido por todas sus versiones" required></label>
+            <label>Finalidad anonimizada<input name="motivo" required maxlength="300"></label>
+            <label>Petitorio anonimizado<textarea rows="4" name="texto" required></textarea></label>
+            <p>Sustituye el dato variable por <code>{objeto}</code> y elimina nombres, DNI, montos u otros datos personales.</p>
+            <label class="check"><input type="checkbox" name="revisado" required> Tengo autorización y revisé la anonimización.</label>
+            <button class="primary">Guardar ejemplo</button>
+          </div>
+        </form>
+
+        <aside class="card">
+          <h2>Inventario del repositorio</h2>
+          <p id="inventory"></p>
+          <div id="counts"></div>
+          <p id="saved"></p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 3: LABORATORIO IA -->
+    <section id="lab" hidden>
+      <div class="lead">
+        <div>
+          <small>Aprendizaje profundo · SIS319 (PyTorch local)</small>
+          <h1>Laboratorio</h1>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Comparación de arquitecturas (LSTM vs Transformer vs Plantilla)</h2>
+        <p id="split"></p>
+        <table>
+          <thead>
+            <tr>
+              <th>Motor</th>
+              <th>Aciertos exactos</th>
+              <th>Precisión por token</th>
+              <th>Clasificación de tipo (coherencia)</th>
+              <th>Mejor época</th>
+              <th>Pérdida de validación</th>
+            </tr>
+          </thead>
+          <tbody id="metrics"></tbody>
+        </table>
+        <p>Un acierto exacto exige reproducir íntegramente el petitorio de referencia antes de rellenar <code>{objeto}</code>. Ambas redes operan con aprendizaje multitarea: redactan el petitorio y clasifican la categoría jurídica a partir de la finalidad para el detector de coherencia.</p>
+        <details id="curvas" open>
+          <summary>Ver curvas de aprendizaje</summary>
+          <label>Modelo
+            <select id="curvaMotor">
+              <option value="transformer">Transformer</option>
+              <option value="lstm">LSTM</option>
+            </select>
+          </label>
+          <figure>
+            <svg id="curva" viewBox="0 0 620 205" role="img" aria-label="Pérdida media por época"></svg>
+            <figcaption><span>Entrenamiento</span> · <span>Validación</span></figcaption>
+          </figure>
+        </details>
+        <button id="train" type="button" class="secondary">Reentrenar modelos</button>
+        <small id="training" role="status"></small>
+      </div>
+    </section>
+
+    <div role="status" id="notice"></div>
+  </main>
+</body>
+</html>

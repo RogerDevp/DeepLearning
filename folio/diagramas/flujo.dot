@@ -1,0 +1,20 @@
+digraph flujo {
+ graph [rankdir=TB,bgcolor="white",pad=.35,nodesep=.45,ranksep=.45,label="Folio   /   Del archivo al borrador",labelloc=t,fontsize=22,fontname="DejaVu Sans"]
+ node [shape=box,style="rounded,filled",fillcolor="#eef4ef",color="#689184",fontname="DejaVu Sans",margin=".2,.12"]
+ edge [color="#51675f",fontname="DejaVu Sans",fontsize=10]
+ a [label="Abrir Word histórico"] b [label="Elegir párrafo, anonimizar y revisar"]
+ c [label="Asignar expediente a entrenamiento, validación o prueba"]
+ d [label="Entrenar LSTM y Transformer\nSeleccionar época con validación y medir en prueba"]
+ e [label="Ingresar datos, finalidad y hechos del caso"]
+ f [label="Elegir motor",shape=diamond]
+ g [label="Predecir tokens del petitorio y revisar el texto"] h [label="Completar formato neutro"]
+ i [label="Completar campos y componer el escrito"] j [label="Revisar y editar en pantalla"] k [label="Descargar borrador Word"]
+ a -> b -> c -> d
+ d -> g [label="pesos y vocabulario"]
+ e -> f
+ f -> g [label="LSTM / Transformer"]
+ f -> h [label="plantilla"]
+ g -> i
+ h -> i
+ i -> j -> k
+}

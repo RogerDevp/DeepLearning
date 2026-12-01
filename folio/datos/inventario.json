@@ -1,0 +1,34 @@
+{
+  "archivos": 60,
+  "unicos": 60,
+  "plantillas": 34,
+  "casos_locales": 26,
+  "errores": 0,
+  "categorias": {
+    "poder": 5,
+    "sucesion": 2,
+    "nombre": 5,
+    "deuda": 3,
+    "herencia": 3,
+    "nulidad": 3,
+    "apelacion": 3,
+    "union_hecho": 2,
+    "alimentos": 6,
+    "denuncia": 9,
+    "apersonamiento": 3,
+    "compraventa": 5,
+    "administrativo": 4,
+    "prescripcion": 2,
+    "divorcio": 2,
+    "carta_notarial": 1,
+    "desalojo": 1,
+    "declaracion_jurada": 1
+  },
+  "menciones": {
+    "medios probatorios": 24,
+    "petitorio": 43,
+    "fundamentos de hecho": 24,
+    "anexos": 43,
+    "fundamentos de derecho": 20
+  }
+}

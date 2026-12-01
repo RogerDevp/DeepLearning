@@ -1,0 +1,17 @@
+# Documentos reales privados de clientes y expedientes (NO subir a GitHub)
+02_casos_locales_organizados/
+03_expedientes_pdf_y_audio/
+04_borradores_y_duplicados/
+
+# Entornos virtuales, cachés y archivos temporales
+folio/.venv/
+.venv/
+venv/
+**/__pycache__/
+*.py[cod]
+*.tmp
+~*
+.DS_Store
+
+# Ejemplos privados incorporados localmente por el usuario
+folio/datos/revisados.jsonl
